@@ -537,8 +537,15 @@ class Plugin {
 		if ( ! ( isset( $_GET['action'] ) && $_GET['action'] === 'postpass' && isset( $_POST['post_password'] ) ) ) {
 
 			if ( is_admin() && ! is_user_logged_in() && ! defined( 'WP_CLI' ) && ! defined( 'DOING_AJAX' ) && ! defined( 'DOING_CRON' ) && $pagenow !== 'admin-post.php' && $request['path'] !== '/wp-admin/options.php' ) {
-				wp_safe_redirect( $this->new_redirect_url() );
-				die();
+
+                // if the request is to /wp-admin/ and the redirect url is /wp-admin/ just show the template. Stops infinite loop
+                if ( '/wp-admin/' === $request['path'] && $this->user_trailingslashit( '/'. $this->new_redirect_slug() ) === $request['path'] ) {
+                    $this->wp_template_loader();
+                }
+                else{
+                    wp_safe_redirect($this->new_redirect_url());
+				    die();
+                }
 			}
 
 			if ( ! is_user_logged_in() && isset( $_GET['wc-ajax'] ) && $pagenow === 'profile.php' ) {
