@@ -145,11 +145,9 @@ class Plugin {
 				$blog_id = $matches[1];
 				if ( $login_slug = $this->new_login_slug( $blog_id ) ) {
 					if ( ! $matches[2] || '-d' === $matches[2] ) {
-						$args       = $node;
-						$old_href   = $args->href;
-						$args->href = preg_replace( '/wp-admin\/$/', "$login_slug/", $old_href );
-						if ( $old_href !== $args->href ) {
-							$wp_admin_bar->add_node( $args );
+						if ($node->href === get_admin_url( (int)$blog_id )) {
+							$node->href = home_url( $login_slug );
+							$wp_admin_bar->add_node( $node );
 						}
 					} elseif ( strpos( $node->href, '/wp-admin/' ) !== false ) {
 						$wp_admin_bar->remove_node( $node->id );
